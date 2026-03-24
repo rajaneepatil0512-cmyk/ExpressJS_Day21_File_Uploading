@@ -111,7 +111,10 @@
 
                         <div>
                             <a onclick="return confirm('Are You Sure ? ')" href="/delete/<%-val._id%>"><button><i class='fas fa-trash text-danger fw-bold'></i></button></a>
-                            <button>Edit</button>
+                           
+                            <!-- Get id Using URL Package  -->
+                            <!-- <a href="/edit?id=<%-val._id%>"><button><i class='fas fa-edit text-success fw-bold'></i></button></a> -->
+                              <a href="/edit/<%-val._id%>"><button><i class='fas fa-edit text-success fw-bold'></i></button></a>
                         </div>
                       
                         

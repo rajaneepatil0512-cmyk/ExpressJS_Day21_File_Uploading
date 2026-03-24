@@ -1,10 +1,12 @@
 const express=require('express')
 const app=express()
+//const fs = require('fs');
 
 
 const HOST='127.0.0.1'
 const PORT=3000
 
+var url=require('url')
 // middlewares
 app.use(express.static('public/'))
 
@@ -100,9 +102,83 @@ app.get('/delete/:id',async(req,res)=>{
         await profileSchema.findByIdAndDelete(id)
    
         res.redirect('/profiles')
+
+        // for old image cleanup
+        // const existingUser = await profileSchema.findById(id);
+
+        // if(req.file && existingUser.userProfile){
+        //     const fs = require('fs');
+        //     fs.unlinkSync(`uploads/${existingUser.userProfile}`);
+        // }
     }catch(err)
     {
 
+    }
+})
+
+// edit
+
+app.get('/edit/:id',async(req,res)=>{
+    try{
+        // const id=url.parse(req.url,true).query.id
+         const id=req.params.id;
+       // res.send("Edit Page"+id)
+
+        const result=await profileSchema.findById(id)
+        // res.send(result)
+
+        const obj={data:result}
+
+        res.render('edit.ejs',obj)
+    }catch(err)
+    {
+
+    }
+})
+
+// edit
+
+app.post('/updateform/:id',upload.single('userProfile'),async(req,res)=>{
+    try{
+        // id
+         let id=req.params.id
+       //  res.send(id)
+
+       // req.body
+      // res.send(req.body)
+
+      // file
+     //  res.send(req.file)
+
+     const {userName,userEmail,userPassword}=req.body
+   //  const userProfile=req.file.filename 
+    
+   if(!userName || !userEmail || !userPassword)
+   {
+     return res.send("All Fields Are required")
+   }
+   const updatedData={
+    userName:userName,
+    userEmail:userEmail,
+    userPassword:userPassword
+   }
+
+   // file validation
+   if(req.file)
+   {
+    if(req.file.filename)
+    {
+        updatedData.userProfile=req.file.filename
+    }
+   }
+     await profileSchema.findByIdAndUpdate(id,updatedData)
+    
+     res.redirect('/profiles')
+    }catch(err)
+    {
+     console.log("Internal Server Error..")
+     res.send("Internal Server Error")
+     console.log(err)
     }
 })
 
